@@ -1,3 +1,16 @@
+function hubSignupSource(){
+ try{
+  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true)return 'Unknown';
+  const tag=(new URL(location.href).searchParams.get('utm_source')||'').toLowerCase(),ref=document.referrer?new URL(document.referrer).hostname.toLowerCase():'';
+  const stored=sessionStorage.getItem('hub-profi-signup-source');
+  if(!tag&&stored)return stored;
+  if(!tag&&ref===location.hostname)return 'Unknown';
+  const s=tag||ref;
+  const source=/instagram|^ig$/.test(s)?'Instagram':/google/.test(s)?'Google':/telegram|t\.me|^tg$/.test(s)?'Telegram':/yandex|ya\.ru/.test(s)?'Yandex':/qr|referral/.test(s)?'QR / referral':s?'Other':'Direct';
+  sessionStorage.setItem('hub-profi-signup-source',source);return source;
+ }catch{return 'Unknown'}
+}
+hubSignupSource();
 /* Profi.UZ online MVP: clients, specialists, orders and proposals. */
 (()=>{
 "use strict";
@@ -160,7 +173,7 @@ $("appleLogin").onclick=()=>{
 const authValues=()=>({email:$("liveEmail").value.trim(),password:$("livePassword").value});
 const authBusy=busy=>["liveSignIn","liveSignUp","liveSend"].forEach(id=>$(id).disabled=busy);
 $("liveLogin").onsubmit=async e=>{e.preventDefault();if(signupMode){$("liveSignUp").click();return}authBusy(true);const {error}=await db.auth.signInWithPassword(authValues());authBusy(false);if(error)fail(error);else msg(t().welcome)};
-$("liveSignUp").onclick=async()=>{if(!signupMode){setSignupMode(true);$("signupLast").focus();return}const first=$("signupFirst").value.trim(),last=$("signupLast").value.trim();if(!validName(first)||!validName(last)){msg(({ru:"Укажите корректные имя и фамилию",uz:"Ism va familiyani to‘g‘ri kiriting",tj:"Ному насабро дуруст ворид кунед"})[lang()],true);return}if(!$("liveEmail").reportValidity()||$("livePassword").value.length<8){$("livePassword").reportValidity();return}authBusy(true);const {data,error}=await db.auth.signUp({...authValues(),options:{emailRedirectTo:location.origin+location.pathname,data:{first_name:first,last_name:last,full_name:last+" "+first}}});authBusy(false);if(error)fail(error);else{msg(data.session?t().welcome:t().registered);if(data.session)await refresh()}};
+$("liveSignUp").onclick=async()=>{if(!signupMode){setSignupMode(true);$("signupLast").focus();return}const first=$("signupFirst").value.trim(),last=$("signupLast").value.trim();if(!validName(first)||!validName(last)){msg(({ru:"Укажите корректные имя и фамилию",uz:"Ism va familiyani to‘g‘ri kiriting",tj:"Ному насабро дуруст ворид кунед"})[lang()],true);return}if(!$("liveEmail").reportValidity()||$("livePassword").value.length<8){$("livePassword").reportValidity();return}authBusy(true);const {data,error}=await db.auth.signUp({...authValues(),options:{emailRedirectTo:location.origin+location.pathname,data:{first_name:first,last_name:last,full_name:last+" "+first,hub_source:hubSignupSource()}}});authBusy(false);if(error)fail(error);else{msg(data.session?t().welcome:t().registered);if(data.session)await refresh()}};
 $("completeNameForm").onsubmit=async e=>{e.preventDefault();if(!user)return;const name=$("completeFirst").value.trim();if(!validName(name))return msg(({ru:"Введите корректное имя",uz:"Ismni to‘g‘ri kiriting",tj:"Номро дуруст ворид кунед"})[lang()],true);$("completeNameSave").disabled=true;const {error}=await db.rpc("set_my_display_name",{p_name:name});$("completeNameSave").disabled=false;if(error)return fail(error);await db.auth.updateUser({data:{first_name:name,full_name:name}});msg(t().profileSaved);await refresh();window.dispatchEvent(new Event("profi:profile-updated"))};
 $("liveSend").onclick=async()=>{if(!$("liveEmail").reportValidity())return;authBusy(true);const {error}=await db.auth.signInWithOtp({email:$("liveEmail").value.trim(),options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:false}});authBusy(false);if(error)fail(error);else msg(t().sent)};
 $("liveLogout").onclick=async()=>{const {error}=await db.auth.signOut();if(error)fail(error);else{user=null;profile=null;view="client";render();msg(t().logoutdone)}};
