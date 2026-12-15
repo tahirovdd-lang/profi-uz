@@ -374,4 +374,14 @@ render();translateContacts();
  setInterval(()=>{if(!document.hidden)refresh()},60000);
  refresh();
 })();
-</script><script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}</script><script src="./specialist-verification.js?v=20261113-6" defer></script><script src="./profile-auth-sheet.js?v=20261113-3" defer></script><script src="./telegram-auth-ui.js?v=20261114-1" defer></script><script src="./name-onboarding.js?v=20261114-2" defer></script><script src="./mobile-navigation.js?v=20261113-4" defer></script></body></html>
+</script><script>if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}</script><script src="./specialist-verification.js?v=20261113-6" defer></script><script src="./profile-auth-sheet.js?v=20261113-3" defer></script><script src="./telegram-auth-ui.js?v=20261114-1" defer></script><script src="./name-onboarding.js?v=20261114-2" defer></script><script src="./mobile-navigation.js?v=20261113-4" defer></script><script>
+(()=>{try{
+const key='tg-hub-visit-v1', now=Date.now();let previous=0;try{previous=Number(sessionStorage.getItem(key)||0)}catch{}
+if(now-previous<1800000)return;
+const u=new URL(location.href), tag=(u.searchParams.get('utm_source')||'').toLowerCase(), ref=document.referrer?new URL(document.referrer).hostname.toLowerCase():'';
+const s=tag||ref;let source=/instagram|l\.instagram|^ig$/.test(s)?'Instagram':/google/.test(s)?'Google':/yandex|ya\.ru/.test(s)?'Yandex':/telegram|t\.me|^tg$/.test(s)?'Telegram':/qr|referral/.test(s)?'QR / referral':s?'Other':'Direct';
+if(!tag&&ref===location.hostname)return;
+fetch('https://bot-1797347376-6297-tahirov-dd.bothost.tech/api/v1/web/profi',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({id:crypto.randomUUID(),kind:'visit',source}),keepalive:true,credentials:'omit'}).then(r=>{if(r.ok)try{sessionStorage.setItem(key,String(now))}catch{}}).catch(()=>{});
+}catch{}})();
+</script>
+</body></html>
